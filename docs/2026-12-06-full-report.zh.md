@@ -4,6 +4,8 @@ English (previous iPadOS 17.7 report): **[2026-11-28-ipados17-report.en.md](2026
 
 **摘要。** 2026-11-04 到 12-06，我们在 REDMI K90 Ultra（社区代号 `warsaw`，SM8750）上，把源码编译的 iPadOS 17.7 XNU 从内核初始化推进到 launchd 和显示线；12-05 深夜换线 iOS 26.6.2，12-06 04:08 进入桌面。本报告按时间顺序记录全过程：每一轮只改一个行为，判据在发火前写死，读数来自同屏照片、内核日志或回读哈希；未经验证的部分单独标注，不与已实测的结论混在一起。
 
+> **范围与声明。** 本报告只记录一台自己拥有、已解锁 bootloader 的 REDMI K90 Ultra 上的实验，不构成对其他设备、账号或服务的绕过指导。文中出现的 iOS 用户态、IPSW 和厂商固件归 Apple 与设备厂商所有；仓库和公开 Release 不包含这些文件，也不提供 IPSW 解密工具。文中的 boot-arg、重签、分区和引导步骤只针对这台研究机，请勿用于不属于你的设备。请自行确认所在地法律以及软硬件许可条款，按本文操作的风险自负。本项目与 Apple、小米／Redmi 无隶属、授权或背书关系。本报告原创文字与仓库脚本采用 MIT 许可证（见仓库根目录的 `LICENSE`），第三方材料归各自作者。
+
 **怎么读。** 只想知道结果，读第 10 节和第 12 节；想知道方法，读第 2–6 节和第 11 节；想了解最后一天怎么从黑屏走到桌面，读第 7–9 节；给维护者的问题在第 14 节。
 
 ### 目录
@@ -76,7 +78,7 @@ English (previous iPadOS 17.7 report): **[2026-11-28-ipados17-report.en.md](2026
 | `examples/header251.txt` | 一份「发火前就写死」的判据表 |
 | `figures/` | 两张宕机屏照片 ＋ 交给读图端点的那张裁剪 |
 | `manifest-sha256.txt` | 本仓库发布物的 SHA-256，加上留在构建机上没发出去的那几颗二进制（`kernel.macho`／bootimg 等）的哈希 |
-| Release `v250` | `data-seed250-gpt70.img.gz`，87,005 字节——`gunzip` 之后就是第 3 节那一轮用的 Data 种子 |
+| Release `v250` | `data-seed250-gpt70.img.gz`，87,005 字节——`gunzip` 之后就是第 3 节那一轮用的 Data 种子（176 个目录、1 个符号链接、0 个常规文件） |
 | Release `ios26-desktop1` | `warsaw-ios26-tools-20261206.zip`，117,007 字节——只含文档、脚本、`annsh`、LICENSE 和校验清单；不含 iOS 镜像或厂商固件 |
 
 iOS 26.6.2 线的产物没有进仓库。公开 Release `ios26-desktop1` 只发文档、脚本和校验清单（117,007 字节，sha256 `17e710b8…`），预构建的 desktop1 工作集不公开。本机留了一份 51,013,285 字节（48.65 MB）的私有包：96 MiB 的 loader 镜像、payload、`root26.apfs`、`libannibaleair.dylib`、`gen80000_zap.mbn` 都在里面；它含 Apple／厂商文件，因此不随 Release 分发，需要的人按第 7 节从自己的 IPSW 和手机分区构建。没发出来的还有 21H461 线前 250 轮的 234 颗中间 bootimg（共 29 GB；单颗 136,474,624 字节，超过 git 托管方单文件 100 MB 限制），以及 9,382,658,048 字节的 `userdata` 备份。
@@ -130,7 +132,7 @@ iOS 26.6.2 线的产物没有进仓库。公开 Release `ios26-desktop1` 只发�
 
 第 77 轮，APFS 根卷第一次读写挂载成功，`decmpfs` 压缩读通。在此之前，我们连「根文件系统」都谈不上，所有东西都从 payload 里现搭；从那以后，我们终于可以像正常系统一样，从盘上读文件、跑二进制。
 
-第 80 多轮到 150 多轮，dyld 共享缓存和签名/AMFI 这一段被啃下来。守护进程能从共享缓存里 exec 了，`amfi_get_out_of_my_way=1` 生效；AMFI 那行 `EPERM` 还在打，但不再阻止启动。我们后来专门花了一轮去证明「把 EPERM 打掉」没有用——第 203-B 轮，改了，结果不变。这个负结果省掉了后面很多「要不要再修一下 AMFI」的犹豫。
+第 80 多轮到 150 多轮，dyld 共享缓存和签名/AMFI 这一段被啃下来。守护进程能从共享缓存里 exec 了，`amfi_get_out_of_my_way=1` 在这台自有、已解锁的研究机上生效；AMFI 那行 `EPERM` 还在打，但不再阻止启动。我们后来专门花了一轮去证明「把 EPERM 打掉」没有用——第 203-B 轮，改了，结果不变。这个负结果省掉了后面很多「要不要再修一下 AMFI」的犹豫。
 
 第 200 轮，2026 年 11 月 10 日早上 6 点 03 分，launchd 第一次活下来。账本上写的是：`SpringBoard`、`watchdogd` 不再出现在死进程表里，死进程数从 30 降到 1。三十轮以来第一次结果变化。那一轮之后，我们才敢说「用户态开始跑了」。
 
@@ -243,7 +245,7 @@ SpringBoard 这条线也走到了尽头。我们抓到了它的 trap：`pc=0x1A9
 
 每一层都证明没问题，但最上面那层是黑的。继续修 21H461 的 SpringBoard，就像在没有图纸的迷宫里换灯泡——你知道灯没坏，但不知道电从哪来。
 
-在决定换线之前，我们把同代能看的仓几乎翻了一遍。UniXNU-picasso 在 SM7250 上跑 iPadOS 17 内核 + iOS 16 用户态：watchdogd 作为关键进程 trap，直接禁用；随后内核因缺 watchdogd check-in 在 600 秒 panic，解法是 seed 键 `BKNoWatchdogs`。他们还证明「激活不是出 UI 的前置条件」，裁掉 106 个作业（含激活类）也能到主屏。HakiOS 在无 SEP 的情况下到了主屏，代价是 FairPlay/App Store 不可用；它的 `MiniIOMobileFramebuffer` 注释提醒我们，非常规屏幕尺寸会让 MobileGestalt 给出 unknown screen class，1280×2772 很可能不在 iOS 17 的 screen-class 表里。annibale 则是同 SoC 上跑 iOS 26 的那条线——它换了一代用户态、把块 IO 交给 UEFI 代答、把可写目标放在真分区上，绕开了我们那堵墙。
+在决定换线之前，我们把同代能看的仓几乎翻了一遍。UniXNU-picasso 在 SM7250 上跑 iPadOS 17 内核 + iOS 16 用户态：watchdogd 作为关键进程 trap，直接禁用；随后内核因缺 watchdogd check-in 在 600 秒 panic，解法是 seed 键 `BKNoWatchdogs`。他们还记录了一个现象：裁掉 106 个作业（含激活类）后仍能到主屏；这只说明那套实验环境里 UI 不依赖激活流程，不代表可以绕过任何设备的激活或账号限制。HackiOS 在无 SEP 的情况下到了主屏，代价是 FairPlay/App Store 不可用；它的 `MiniIOMobileFramebuffer` 注释提醒我们，非常规屏幕尺寸会让 MobileGestalt 给出 unknown screen class，1280×2772 很可能不在 iOS 17 的 screen-class 表里。annibale 则是同 SoC 上跑 iOS 26 的那条线——它换了一代用户态、把块 IO 交给 UEFI 代答、把可写目标放在真分区上，绕开了我们那堵墙。
 
 把这些放在一起看，同代 peer 里没有谁走到我们当前这一段；能抄的只有方法和个别常量，配方得自己写。
 
@@ -263,7 +265,7 @@ SpringBoard 这条线也走到了尽头。我们抓到了它的 trap：`pc=0x1A9
 
 - Mac mini `<mac-mini>`（macOS 27.0.1、Xcode 27.2 / iPhoneOS SDK 27.2、clang 21）是唯一能编 arm64e 用户态的机器；Linux `<linux-host>` 只做数据、固件提取和日志分析。
 - 外接 ExFAT 盘上建了一个 199 GB 的 HFS+ 稀疏映像当构建卷；仓库 pin 在 `8ef044f2`（kernel）和 `9d1d5bcc`（userland）。
-- 从 `iPhone18,3_26.6.2_23G90_Restore.ipsw` 里取 `os.dmg.aea` 8.39 GB、`systemos.dmg.aea` 2.01 GB、`appos.dmg` 14.7 MB；解密后 `os.dmg` 9.76 GB、`systemos.dmg` 5.26 GB。
+- 从自己的 `iPhone18,3_26.6.2_23G90_Restore.ipsw` 里取 `os.dmg.aea` 8.39 GB、`systemos.dmg.aea` 2.01 GB、`appos.dmg` 14.7 MB；展开后 `os.dmg` 9.76 GB、`systemos.dmg` 5.26 GB（IPSW 和其中的 Apple 文件不随本仓库分发）。
 - `fetch.sh` 产出 rootfs 14 G、cryptex 5.9 G、App cryptex 15 M、DSC 5.9 G，共 21 G。
 - 内核 `xnu-12377.121.6` 编出 `mach.development.bcm2837`，21,376,520 字节，92,410 个符号；loader `loader-phone.efi` 157,184 字节。
 - macOS 只有 BSD make，我们从源码编了 GNU make 4.4.1；`nproc` 用 `sysctl -n hw.ncpu` 顶替；`lld-link` 软链到 `ld.lld`。三个 shim 都放在构建卷的 `tools/bin`，不改系统。
@@ -325,11 +327,11 @@ Handing display to iOS WindowServer...
 
 **04:01，锁屏亮了。**
 
-大时钟 04:01，日期 12 月 6 日周日，电池图标，iOS 26 的壁纸。照片在 `scratch/shots_air1.jpg`。
+大时钟 04:01，日期 12 月 6 日周日，电池图标，iOS 26 的壁纸。照片在本机 `scratch/shots_air1.jpg`（未公开）。
 
 **04:08，桌面。**
 
-日历、邮件、News、地图、照片、时钟、App Store、设置、天气、提醒事项、钱包、FaceTime、备忘录、视频、健康；Dock 是电话、Safari、信息、音乐；天气和日历小组件都在。SpringBoard 全程零退出。照片在 `scratch/shots_touch2.jpg`。
+日历、邮件、News、地图、照片、时钟、App Store、设置、天气、提醒事项、钱包、FaceTime、备忘录、视频、健康；Dock 是电话、Safari、信息、音乐；天气和日历小组件都在。SpringBoard 全程零退出。照片在本机 `scratch/shots_touch2.jpg`（未公开）。
 
 从决定换线到桌面亮起来，不到一夜。
 
@@ -414,7 +416,7 @@ annibale 的 GT9916K 驱动直接可用：`goodix: chip "BERLIN", firmware "9916
 | --- | --- | --- | --- |
 | 1 | 内核 ＋ IOKit 初始化 | **2026-11-05 过** | 最早的真实故障是 `IODeviceTreeSupport` 里一条 data abort；现在能走到 `bsd_init`、IOKit 起得来 |
 | 2 | 可写 APFS 根 | **第 77 轮过** | 根卷读写挂载成功，`decmpfs` 压缩读通 |
-| 3 | dyld 共享缓存 ＋ 签名／AMFI | **第 80 多到 150 多轮之间过** | 守护进程能从共享缓存 exec；`amfi_get_out_of_my_way=1`；AMFI 那行 `EPERM` 还在打，但不再阻止启动 |
+| 3 | dyld 共享缓存 ＋ 签名／AMFI | **第 80 多到 150 多轮之间过** | 守护进程能从共享缓存 exec；`amfi_get_out_of_my_way=1`（仅这台研究机）；AMFI 那行 `EPERM` 还在打，但不再阻止启动 |
 | 4 | launchd 存活并且能把服务拉起来 | **第 200 轮（11-10 06:03）过** | `SpringBoard`、`watchdogd` 不再出现在死进程表里，死进程数 **30 → 1** |
 | 5 | 核心守护进程 | **21H461 线后来也过了；iOS 26 线过** | 21H461 线：`PerfPowerServices` 是启动失败的结果，后来 lsd/SpringBoard/backboardd 都活着；iOS 26 线用 annibale 用户态 + 559 job 过了这一关 |
 | 6 | 图形／BackBoard | **21H461 线出帧但纯黑；iOS 26 线过** | 21H461 线：三个 daemon 活着、帧源面纯黑；iOS 26 线 backboardd/WindowServer 正常交棒 |
@@ -495,20 +497,20 @@ annibale 的 GT9916K 驱动直接可用：`goodix: chip "BERLIN", firmware "9916
 | `gen80000_zap.mbn`（warsaw） | 12,088 B / `81d7416f…` | GPU 认证固件（设备专用） |
 | `root26.apfs` | 6,410,240 B / — | 含 `/fw/gen80000_zap.mbn` 和 `/lib/libannibaleair.dylib` |
 
-照片/截图都在 `scratch/`：`shots_air1.jpg`、`shots_touch2.jpg`、`shots_boot2.jpg`、`shots_hz60.jpg`、`screen_bat1.png`、`screen_hz60.png`、`screen_gest1_b.png`、`screen_tap12.png`、`screen_tap16.png`、`screen_tap18.png`、`screen_rest2.png`、`screen_desktop1.png`。
+照片/截图留在本机 `scratch/`（未公开）：`shots_air1.jpg`、`shots_touch2.jpg`、`shots_boot2.jpg`、`shots_hz60.jpg`、`screen_bat1.png`、`screen_hz60.png`、`screen_gest1_b.png`、`screen_tap12.png`、`screen_tap16.png`、`screen_tap18.png`、`screen_rest2.png`、`screen_desktop1.png`；公开仓库的 `figures/` 只放了三张宕机屏照片。
 
 ### 复现
 
 - **21H461 线**：从 `FLASHING.md` 开始。它记录了一轮在设备上真正写了什么、发火前的预检、实测时间，以及 Data 种子的纯 Linux 做法。构建/发火/拍照脚本在 `scripts/`，判据表在 `examples/`。
 - **iOS 26 线**：构建链在 §7，产物和哈希在 §12。96 MiB 的 loader 镜像、payload、`root26.apfs` 没有发布；要复现，需要按 §7 的步骤从 IPSW 重新构建，并准备目标机自己的 `gen80000_zap.mbn`。
 - **内核构建不是字节可复现的**：三次重编、源码零改动，得到 `54c3d67d…`、`52af15cd…`、`526415af…` 三个哈希。因此我们不用哈希证明「内核没变」，而用 `kernel.macho` 里的格式串字面量普查加被改源码的 mtime；判据不允许依赖绝对地址。
-- **旧版详细实验**：21H461 线的 7a–7d 节（原装 Mac 对照、IOReport 不对称、跳过器、Data 支线）保留在 git 历史里；本报告第 2–4 节是它们的压缩版。
+- **旧版详细实验**：21H461 线的 7a–7d 节（原装 Mac 对照、IOReport 不对称、跳过器、Data 支线）不在本报告展开；本报告第 2–4 节是它们的压缩版。
 
 ---
 
 ## 13. 借鉴对象
 
-这里的署名都有出处：这套东西里能跑的部分，几乎全部来自别人的仓。下面列我们实际拿过东西、或者实际对照过关键结论的项目；只做过一般调研的（UniXNU-picasso、HakiOS 等）写在 §6。每个地址都是从本地 clone 的 `git remote`、某个包的 `Homepage` 字段、或该项目自己的 README 里读出来的，没有一个凭记忆写。
+这里的署名都有出处：这套东西里能跑的部分，几乎全部来自别人的仓。下面列我们实际拿过东西、或者实际对照过关键结论的项目；只做过一般调研的（UniXNU-picasso 等）写在 §6。每个地址都尽量从本地 clone 的 `git remote`、某个包的 `Homepage` 字段、或该项目自己的 README 里核对过；具体以各仓当前状态为准。
 
 | 项目 | 作者／组织 | 地址 | 我们在用的版本 | 我们拿了什么 |
 | --- | --- | --- | --- | --- |
@@ -523,9 +525,10 @@ annibale 的 GT9916K 驱动直接可用：`goodix: chip "BERLIN", firmware "9916
 | **UniXNU-xiaomipad8pro** | `lenzhang` | <https://github.com/lenzhang/UniXNU-xiaomipad8pro> | — | 证明这块平板能启某种 Darwin；但它是 macOS 27.3，另一条 OS 线 |
 | **hakios-arm64e-dada** | `superboyyy` | <https://github.com/superboyyy/hakios-arm64e-dada> | HEAD `f1ae906` | 小米 15（dada／SM8750）上跑 iOS 26 arm64e 的线；`dada.conf`、`dada.platform.c` 的地址表、`kernel/xnu-12377.121.6-dada.patch` |
 | **hakios-xnu-kernel** | OOSEX GANG（`oosexgang`） | <https://github.com/oosexgang/hakios-xnu-kernel> | — | 自研 EFI 引导器（`xnuloader/loader.c`）、Mu-Silicium 移植、Apple 闭源驱动的替代件 |
-| **annibale 线** | 本地仓库（未公开） | `hackios-redmi-k90-annibale` | kernel `8ef044f2`，userland `9d1d5bcc` | iOS 26.6.2 用户态/驱动基线、双系统手册、`dts2panelxml.py` |
+| **hakios-xnu-userland** | OOSEX GANG（`oosexgang`） | <https://github.com/oosexgang/hackios-xnu-userland> | — | 用户态基线、iOS 提取／注入／图形工具 |
+| **annibale 线** | `iola1999` | <https://github.com/iola1999/hackios-redmi-k90-annibale> | kernel `8ef044f2`，userland `9d1d5bcc` | iOS 26.6.2 用户态/驱动基线、双系统手册、`dts2panelxml.py` |
 
-完整的旧版对比清单（含 `UniXNU-ace6`、`UNIXNU_elden`、`UniXNU-dada`、`UniXNU-dada2`、`UniXNU-hummer`、`UniXNU-myron`、`UniXNU-sm8550-common`、`songyuan-device` 等）保留在仓库历史里；这一版只列我们实际拿过东西、或者实际对照过关键结论的仓。
+完整的旧版对比清单（含 `UniXNU-ace6`、`UNIXNU_elden`、`UniXNU-dada`、`UniXNU-dada2`、`UniXNU-hummer`、`UniXNU-myron`、`UniXNU-sm8550-common`、`songyuan-device` 等）不在这一版展开；这一版只列我们实际拿过东西、或者实际对照过关键结论的仓。
 
 ---
 
