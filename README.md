@@ -76,8 +76,9 @@ English (previous iPadOS 17.7 report): **[README.en.md](README.en.md)**（iOS 26
 | `figures/` | 两张宕机屏照片 ＋ 交给读图端点的那张裁剪 |
 | `manifest-sha256.txt` | 本仓库发布物的 SHA-256，加上留在构建机上没发出去的那几颗二进制（`kernel.macho`／bootimg 等）的哈希 |
 | Release `v250` | `data-seed250-gpt70.img.gz`，87,005 字节——`gunzip` 之后就是第 3 节那一轮用的 Data 种子 |
+| Release `ios26-desktop1` | `warsaw-ios26-desktop1-20261206.zip`，48.65 MB——当前工作集：desktop1 镜像 ＋ loader ＋ 构建输入 ＋ 工具 ＋ `SHA256SUMS` |
 
-iOS 26.6.2 线的产物没有进仓库：96 MiB 的 loader 镜像、payload、`root26.apfs`、`libannibaleair.dylib`、`gen80000_zap.mbn` 都在构建机上，哈希和大小在第 12 节列出。没发出来的还有 21H461 线前 250 轮的 234 颗中间 bootimg（共 29 GB；单颗 136,474,624 字节，超过 git 托管方单文件 100 MB 限制），以及 9,382,658,048 字节的 `userdata` 备份。
+iOS 26.6.2 线的产物没有进仓库；当前工作集已打包到 Release `ios26-desktop1`：`warsaw-ios26-desktop1-20261206.zip`，51,013,285 字节（48.65 MB），sha256 `13ea847e…`。96 MiB 的 loader 镜像、payload、`root26.apfs`、`libannibaleair.dylib`、`gen80000_zap.mbn` 都在这个包里，哈希和大小在第 12 节列出。没发出来的还有 21H461 线前 250 轮的 234 颗中间 bootimg（共 29 GB；单颗 136,474,624 字节，超过 git 托管方单文件 100 MB 限制），以及 9,382,658,048 字节的 `userdata` 备份。
 
 ### 时间线
 
