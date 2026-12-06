@@ -6,7 +6,9 @@ English (previous iPadOS 17.7 report): **[2026-11-28-ipados17-report.en.md](2026
 
 > **范围与声明。** 本报告只记录一台自己拥有、已解锁 bootloader 的 REDMI K90 Ultra 上的实验，不构成对其他设备、账号或服务的绕过指导。文中出现的 iOS 用户态、IPSW 和厂商固件归 Apple 与设备厂商所有；仓库和公开 Release 不包含这些文件，也不提供 IPSW 解密工具。文中的 boot-arg、重签、分区和引导步骤只针对这台研究机，请勿用于不属于你的设备。请自行确认所在地法律以及软硬件许可条款，按本文操作的风险自负。本项目与 Apple、小米／Redmi 无隶属、授权或背书关系。本报告原创文字与仓库脚本采用 MIT 许可证（见仓库根目录的 `LICENSE`），第三方材料归各自作者。
 
-**怎么读。** 只想知道结果，读第 10 节和第 12 节；想知道方法，读第 2–6 节和第 11 节；想了解最后一天怎么从黑屏走到桌面，读第 7–9 节；给维护者的问题在第 14 节。
+**最后更新：2026-12-07。** 第 15 节是 12 月 6 日下午到 12 月 7 日的新进展。
+
+**怎么读。** 只想知道结果，读第 10、12、15 节；想知道方法，读第 2–6 节和第 11 节；想了解最后一天怎么从黑屏走到桌面，读第 7–9 节；给维护者的问题在第 14 节。
 
 ### 目录
 
@@ -24,6 +26,7 @@ English (previous iPadOS 17.7 report): **[2026-11-28-ipados17-report.en.md](2026
 12. 证据、产物与复现
 13. 借鉴对象
 14. 想请维护者回答的问题
+15. 12 月 6 日下午到 12 月 7 日：外设、app 和触摸
 
 ### 五条结论
 
@@ -105,6 +108,10 @@ iOS 26.6.2 线的产物没有进仓库。公开 Release `ios26-desktop1` 只发�
 | 12-06 04:18 / 05:02 / 05:12 | 不重刷的第二次启动 / 60 Hz 面板节拍 / 电池充电 |
 | 12-06 07:00–07:15 | 补上 559 个 launchd job，App Store 第一次真正启动 |
 | 12-06 08:02–08:20 | Wi-Fi 从 PCIe 到 MHI、ath12k、WMI，走到 wifid 回调 |
+| 12-06 上午 | 蓝牙全链路、内置风扇驱动/FanUI、常用 app 6/6 |
+| 12-06 中午 | TrollStore + 5 个 IPA 安装；PPSSPP/Delta 启动差异 |
+| 12-06 下午 | 广角 + 前置相机预览/拍照；2x、闪光灯 |
+| 12-06 深夜–12-07 | 触摸 range 修复（tftouch2）、熄屏唤醒（tftouch5） |
 
 ---
 
@@ -408,7 +415,7 @@ annibale 的 GT9916K 驱动直接可用：`goodix: chip "BERLIN", firmware "9916
 
 ## 10. 现在的边界
 
-这条路已经走通到「能看见桌面、能点开 App Store、能让 Wi-Fi 驱动和固件握手」；但它还不是一台能日常使用的手机。
+这条路已经走通到「能看见桌面、能开常用 app、能装 IPA、能扫 Wi-Fi/蓝牙、能拍照、能控制风扇」；但它还不是一台能日常使用的手机。
 
 ### 阶段表（不给百分比）
 
@@ -421,26 +428,36 @@ annibale 的 GT9916K 驱动直接可用：`goodix: chip "BERLIN", firmware "9916
 | 5 | 核心守护进程 | **21H461 线后来也过了；iOS 26 线过** | 21H461 线：`PerfPowerServices` 是启动失败的结果，后来 lsd/SpringBoard/backboardd 都活着；iOS 26 线用 annibale 用户态 + 559 job 过了这一关 |
 | 6 | 图形／BackBoard | **21H461 线出帧但纯黑；iOS 26 线过** | 21H461 线：三个 daemon 活着、帧源面纯黑；iOS 26 线 backboardd/WindowServer 正常交棒 |
 | 7 | SpringBoard 界面 | **21H461 线未进；iOS 26 线 2026-12-06 04:08 过** | 锁屏 04:01，主屏 04:08；SpringBoard 零退出 |
-| 8 | app 启动 | **2026-12-06 07:15 过** | 补上 559 job 后，App Store 真正启动（`sceneID:... -> foreground`） |
-| 9 | Wi-Fi 扫描级 | **2026-12-06 08:20 到 wifid 回调** | `SYS_ERR count: 0`、`ath12k ERROR count: 0`、`wifid` 5 次 scan 回调；原始结果待 `gets 11` 复核 |
+| 8 | app 启动 | **2026-12-06 07:15 过；12-07 常用 app 6/6** | 补上 559 job 后 App Store 启动（`sceneID:... -> foreground`）；URL 启动设置/照片/备忘录/Safari/地图 |
+| 9 | Wi-Fi 扫描级 | **2026-12-06 08:20 到 wifid 回调；12-07 首扫修复** | `SYS_ERR count: 0`、`ath12k ERROR count: 0`；实测 14 个 AP（2.4/5 GHz），11d 首扫中止已修；未关联真实 AP |
+| 10 | 蓝牙 | **2026-12-07 过** | HCI 13 / LMP 13、`bluetoothd` 接管、设置显示“蓝牙 打开”；尚未配对设备 |
+| 11 | 第三方 app / IPA | **2026-12-07 部分过** | TrollStore + 5 个 IPA 安装成功；3/5 正常打开；PPSSPP 黑屏、Delta 缺 OpenGL ES |
+| 12 | 相机 | **2026-12-07 部分过** | 广角 + 前置预览/拍照、2x、闪光灯（低温）；超广角、录像、AF 未过 |
+| 13 | 风扇 / 温控 | **2026-12-07 过** | 驱动 + FanUI 四档；98% vs 0% 低 1.0–1.3°C；三个空转 daemon 已禁 |
 
 ### 已经实测通过的
 
 - 内核、backboardd、WindowServer、SpringBoard 到桌面；重启可复现（04:18）；
 - 锁屏、自动上滑、控制中心、主屏翻页、Spotlight、图标抖动/编辑；
-- App Store 启动（`sceneID:... -> foreground`）；
+- 常用 app 6/6 通过 URL 启动；App Store 图标启动；
 - 60 Hz 面板节拍；
-- 电池 71% ＋ 充电闪电；
-- Wi-Fi 电源/PCIe/MHI/固件/ath12k/WMI/wifid 回调。
+- 电池 71% ＋ 充电闪电；内置风扇四档和温控优化；
+- Wi-Fi 扫描 14 个 AP（2.4/5 GHz），11d 首扫中止已修；
+- 蓝牙 HCI/LMP 13、`bluetoothd` 接管、设置显示蓝牙开；
+- 广角/前置相机预览 + 拍照，2x 数字变焦、闪光灯（低温）；
+- TrollStore + 5 个 IPA 安装；3/5 正常打开；
+- 触摸滑动/翻页/列表滚动、熄屏唤醒策略。
 
 ### 还没通过或没验的
 
 - 长时间稳定性：还没有按 soak 口径跑过；当前最长的是单次起机内的功能验证；
-- Wi-Fi 关联真实 AP（需要 SSID/密码）；原始扫描结果 `gets 11` 复核中；
-- BT：固件（63 个 `hmt*`）已在 `root/fw`，待 `bt=4` 验证；
-- 相机/音频：仍是 bring-up 值；
-- 电池电流 `-1823 mA`、`status 3`：充电没有维持，必要时调 ICL；
-- Wi-Fi MAC 暂用本地管理地址 `<local-mac>`，后续从 Android `ethtool -P wlan0` 取真实 MAC。
+- Wi-Fi 关联真实 AP、蜂窝网络；
+- 音频：仍是 bring-up 值；
+- 相机超广角、录像（缺 AVE 编码驱动）、AF/PDAF；
+- PPSSPP 黑屏（Vulkan/MoltenVK）、Delta 缺 OpenGL ES、App Store 联网；
+- app 内部分 tap/长按仍不激活；
+- 电池高温充电与长时间烤机；
+- Wi-Fi/蓝牙仍用本地管理地址 `<local-mac>`，后续从 Android 取真实地址。
 
 21H461 线没有删。它保留作回退，分区写入的「零写入」约束也只对 iOS 26 这条线作废。旧线最后停在「三个 daemon 活着、帧是源面纯黑」，这里不再展开。
 
@@ -470,7 +487,7 @@ annibale 的 GT9916K 驱动直接可用：`goodix: chip "BERLIN", firmware "9916
 
 **第五，能跑、能用、能日常用，是三件事。**
 
-12 月 6 日早上，这台手机能进桌面、能点开 App Store、能扫 Wi-Fi、能充电；但它还没有长时间稳定性，没有 BT，没有相机和音频，电池电流还会掉。锁屏亮起时很容易宣布胜利；更难的标准是它能在口袋里过一天。现在它离那一天还有距离。
+12 月 7 日，这台手机能进桌面、开常用 app、装 IPA、扫 Wi-Fi/蓝牙、拍照、控制风扇；但它还没有音频、超广角、录像、AF，PPSSPP 还是黑屏，长时间稳定性也没跑，电池高温还会触发温控。锁屏亮起时很容易宣布胜利；更难的标准是它能在口袋里过一天。现在它离那一天还有距离。
 
 **第六，这些东西是很多人一起做出来的。**
 
@@ -543,8 +560,66 @@ annibale 的 GT9916K 驱动直接可用：`goodix: chip "BERLIN", firmware "9916
 
 ---
 
+## 15. 12 月 6 日下午到 12 月 7 日：外设、app 和触摸
+
+第 9 节停在 Wi-Fi 扫描回调。这一天剩下的时间，BT、风扇、相机、IPA 和触摸才真正接上；下面只列已经上板复现的结果，未复现的单独标注。
+
+### 15.1 蓝牙：从固件到 bluetoothd
+
+`bt=4` 把蓝牙从 bring-up 值切到 H4:POSIX；WCN7850 的 `hmtbtfw20.tlv`（275,208 B，1,133 片）和 `hmtnv20.bin`（9,592 B，40 片）全部接收，NVM tag 2 写入本地管理地址 `<bt-mac>`，tag 17/27 关 in-band/deep sleep。内核侧 `/dev/uart.bluetooth` 和 `com.apple.uart.sk.bluetooth` 建立，HCI 13 / LMP 13 / manufacturer 0x1d（Qualcomm）；`bluetoothd[40]` 接管后，一个日志窗口里下发 70 条 HCI 命令（vendor 命令由内核代答），设置界面显示“蓝牙 打开”。
+
+边界：只验证到控制器和 `bluetoothd`，尚未配对耳机/手柄。
+
+### 15.2 Wi-Fi：第一次扫描为什么是空的
+
+`wifid` 的 5 次回调是回调次数，不是网络数；它一开始根本没发 `SCAN_REQ`。第一次 `a80211_test scan` 在 vdev 建好后被 ath12k 的 11d 扫描打断：固件 11 ms 内以 `foreign channel ... aborting` 取消 host scan，151 ms 后 `GIVEN UP`，0 结果。第二次扫描听到 **14 个 AP**（全在 2.4 GHz，6 个在 ch11，最强 -27 dBm，32 帧，12.382 s 扫完 98 信道）；后续 5 GHz 扫描在 ch36/44/56/149 听到 3–6 个 AP。
+
+修复是 ath12k 的 `0003-no-11d-in-scan.patch`：host scan 退出块不再并发启动 11d 扫描，而是把 `state_11d` 置 IDLE 并完成等待。修复后首扫完整跑完（6,743 ms），听到 15 个 AP（13×2.4 GHz、2×5 GHz），监管域保持 US（5G 27/27）。起机后约 115 s、annsh 刚就绪时的扫描仍可能撞上 vdev 建立/清理，属时序竞态；等系统稳定再扫。
+
+边界：未关联真实 AP；`wifid` 的 UI 扫描要 UI 触发；MAC 仍是本地管理地址 `<local-mac>`。
+
+### 15.3 内置风扇和温控
+
+warsaw 的原厂风扇是 `xm,xm-pwm-fan`：PM8550 的 LPG 通道 2、TLMM GPIO22 电平转换、RPMh `ldob2` 供电。内核新增 `annibale_fan.c`，对用户态暴露 `kern.annibale.fan_duty`（0 关，1–100%），配 `fan_step`/`fan_last` 诊断。首轮 LPG 配置返回 EIO，根因是 duty 寄存器必须 16 位一次写；改成 word 写后一次通过。
+
+用户可见的 FanUI 是注入 SpringBoard 的 `libannibale-fanui.dylib`，四档 关/低/中/高 = 0/51/65/98%，默认 65%（`NSUserDefaults` 未设置时不能按 0 处理，这个 bug 已修）。60% 时电池电流 -313 mA，0% 时 -95 mA，差值约 218 mA；98% 跑 10 分钟电池 48.35–48.45°C，紧接着 0% 跑 10 分钟 49.15–49.75°C，低 1.0–1.3°C。
+
+温度高的主因不是 UI/GPU，而是三个空转 daemon：`PerfPowerServices` 97%、`ScreenTimeAgent` 95%、`appprotectiond` 95% CPU。把它们在数据卷的 `disabled.plist` 里禁用后，domain 0 从 2400 MHz 98% 降到 384 MHz 79%，domain 1 从 1689 MHz 100% 降到 1017 MHz 71%，cluster 0/1 从 65.7/66.4°C 降到 52.6/52.9°C，电池 47.55°C，充电电流 -797 mA。没有做长时间烤机。
+
+### 15.4 TrollStore、IPA 和 app 启动
+
+TrollStore 的 `trollstorehelper` 和 `TrollStore.app` 进 root 后，5 个开源 IPA 全部安装成功：SideStore、AltStore Classic、PPSSPP、UTM-SE、Delta。启动矩阵不是 5/5：SideStore、AltStore、UTM-SE 能正常显示 UI；PPSSPP 能启动（pid、scene 前台、Metal command buffer 持续提交），但窗口是纯黑（Vulkan→MoltenVK，音频会话报错）；Delta 在 `EAGLContext(.openGLES3)` 返回 nil 后 trap——这套 GPU 栈只有 Metal，没有 OpenGL ES。
+
+启动权限的真因是签名 shape：FrontBoard/RunningBoard 只接受带 `container-required` 的 app 身份，纯 `no-container` 的 ad-hoc app 会被静默拒绝；TrollStore 的 helper 补上 `container-required` 后，PPSSPP 从“NOT OPENED”变成能起进程。`platform-application` 不是主因，剥离实验仍崩在同一条 NSAssert。
+
+常用 app 6/6 能通过 URL 启动：设置、照片、备忘录、Safari、App Store、地图；点图标路径在 559 job 后打通（App Store 已验证）。App Store 仍没有网络。
+
+### 15.5 相机：广角 + 前置
+
+广角是 OVX8000，前置是 OV20B40。广角之前 `wide=0x0000` 的根因是电源轨照搬 annibale：warsaw 的 DT 给的是 VIO=L10B 1.8 V、VDIG=L1I 1.152 V、VANA=L6M 2.8 V、VAF=L9B 3.2 V，且 GPIO127 在这块板是 i2s0_data0，不是相机 LDO 开关。改成 `ldom6` 2800 + `ldob9` 3200 并删掉 GPIO127 的相机用途后，CCI 在 0x10 命中 `chip_id=0x5650`。
+
+出流曾被镜头拖死：warsaw 广角镜头是 CHM9600（slave 0x0e），旧代码按 annibale 的 GT9764 在 0x0c 写位置，超时后 `cci_ready=false` 毒死整条 CCI。改成“CCI 失败先 master reset + 重试一次；镜头协议未知时不碰 0x0c/0x0e”后，1x 直接出帧：`2560x1920 RAW10`，静态 `2352x1764`，141 ms；广角 HEIC 1,433,975 B，前置 2592×1458 / 398,942 B。2x 是广角数字裁切，闪光灯链路在电池低于 45°C 时能点亮（PM8550 flash ch0，1000/1000）；49°C 时被温控压暗，属预期。
+
+边界：超广角 OV08F10 只做了接入方案，未实施；录像缺 `AppleAVE2Driver`/AVE user client，`VTCompressionSession` 建不起来；AF 仍是固定焦点，PDAF EEPROM 的 vendor 字节 0x07 白名单补丁已改源码、待进镜像。
+
+### 15.6 触摸：range 修复和熄屏唤醒
+
+滑动“一动一动”、快滑没反应的真因不在采样率：`input26_service.c` 构造 finger 子事件时把 `range` 固定写成 1，抬起时发的是 `range=1, touch=0`，iOS 把它当成手指仍在悬停，滚动/翻页手势永远不结束。改成 `range = touching`（tftouch2）后，桌面慢滑/快滑翻页、设置列表滚动、熄屏后上滑解锁都通过。
+
+熄屏唤醒另有一条策略：纯数字器事件点不亮屏幕，必须合成电源键。tftouch5 用 `wake_armed` 只在进入 0xfe/0xff 时置位；熄屏后的第一个 DOWN 合成一次 15 ms 电源键按下/抬起并吞掉该 DOWN，随后清标志。实测暗屏一次上滑点亮到锁屏，第二次上滑解锁，不再反复按灭。
+
+IRQ 这条路没走通：live FDT 的 TLMM 汇总线是 SPI 208（INTID 240），`gic_v3_spi_attach(240)` 成功，但软件置位和芯片 INT ACK 都送不进 EL1；IRQ 代码保留为运行时 `touch_irq=0`，正常路径仍是轮询。1:1 投递、约 125 Hz 位置更新、0 坏包；起手首个 MOVE 14–66 ms、UP 合成 12–30 ms，仍未完全解释。
+
+边界：部分 app 内（如设置表格行）瞬时 tap/长按仍不激活，零位移短拖拽有时能进；这已是 UIKit 命中/手势层的问题，不再是触摸坐标。touch identity/range 的内核修复另提了上游 PR #1。
+
+### 15.7 运行中的 root shell
+
+`oem sh` 把 ≤119 字符的命令写进内核邮箱 `kern.annibale.cmd`，`annsh` 每 250 ms 轮询执行，输出回内核日志；`oem sh ps`、`oem sh bg <program>` 都能用。这样单条实验不必重建镜像。注意邮箱只有一个槽：一分钟内连发多条会互相覆盖，必须等上一条执行完。
+
+---
+
 写到这里，这个故事还没有结束。
 
-桌面已经亮了，App Store 已经能打开，Wi-Fi 已经在扫；但蓝牙还没验，相机和音频还是 bring-up 值，电池电流还会掉，长时间稳定性还没跑。下一步是把这台机器从「能演示」推到「能过日子」。
+桌面已经亮了，常用 app、蓝牙、相机、风扇和 IPA 都接上了；但音频、超广角、录像、AF、PPSSPP 黑屏、App Store 联网和长时间稳定性还在。下一步是把这台机器从「能演示」推到「能过日子」。
 
 如果问这一个月最值得记住的是什么，我们会说：之前那几百轮里，每一次「结果没变」的账，比 12 月 6 日凌晨那张主屏照片更重要。因为没有那些负结果，就没有后面那一夜的顺利。

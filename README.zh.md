@@ -23,19 +23,21 @@ warsaw 侧不是改个面板：P12X 1280×2772、GT9916K 触摸、WCN7850 Wi-Fi�
 
 ## 1. 当前进展
 
+截至 2026-12-07：
+
 | 方面 | 状态 |
 |---|---|
-| 桌面与系统应用 | 锁屏、主屏、控制中心、设置、App Store 启动；后台补到 559 个 launchd job，图标按真实应用列表排列；本轮验证中 SpringBoard 零退出。部分系统应用尚未逐项验收 |
+| 桌面与系统应用 | 锁屏、主屏、控制中心、设置、App Store 启动；559 个 launchd job；常用 app 6/6 可通过 URL 启动（设置、照片、备忘录、Safari、App Store、地图），点图标路径在 559 job 后打通（App Store 已验证）；SpringBoard 零退出。部分 app 内点按仍待查 |
 | 双系统与数据 | Android 在 `a` 槽，iOS 在 `boot_b`；`darwin` 16 GiB、`darwin_var` 103.969 GiB、`darwin_nvram` 32 MiB；重启可复现，回 Android 用 `set_active a` |
 | 图形与显示 | P12X 面板 1280×2772、60 Hz；Adreno 830 经 Mesa freedreno 渲染；`AnnibaleGPU` 注册，`MTLCommandBuffer` 完成 |
-| 触摸与按键 | Goodix GT9916K；tap、长按、滑动、控制中心可用；touch identity/range 修复已提 PR #1。电源键、音量键未在 iOS 侧逐项验收 |
+| 触摸与按键 | Goodix GT9916K；滑动/翻页/列表滚动已修（tftouch2，抬起时 finger `range` 归零）；熄屏一次上滑点亮、第二次解锁（tftouch5）；内核→backboardd 1:1 投递，位置更新约 125 Hz；app 内部分 tap/长按仍待查；电源键、音量键未逐项验收 |
 | 声音 | 未打通；音频仍是 bring-up 值 |
-| 网络与无线 | Wi-Fi 电源、PCIe、MHI、ath12k、WMI、wifid 扫描级已通；未关联真实 AP；蓝牙未验；蜂窝未接 |
-| 相机 | 未打通；相机仍是 bring-up 值 |
-| 视频与网页 | 未逐项验收；网页视频、硬件解码未测 |
-| 安装应用 | App Store 能启动，但当前没有网络；TrollStore／ipa 安装未在 warsaw 上验收 |
-| 传感器 | 未接 |
-| 电池与温控 | BQ27Z561 电量计、71% ＋ 充电指示；电流 `-1823 mA`、`status 3`，充电未维持；散热为四风扇 ＋ 3 mm 纯铜鳍片 ＋ 双热管，旧视频实测室温 29℃ 持续解热 17W；未做长时间烤机 |
+| 网络与无线 | Wi-Fi 电源、PCIe、MHI、ath12k、WMI、wifid 扫描级已通；实测听到 14 个 AP（2.4/5 GHz），11d 首扫中止已修；蓝牙到 bluetoothd 全通（HCI/LMP 13、设置显示蓝牙开；未配对设备）；未关联真实 AP；蜂窝未接 |
+| 相机 | 广角 OVX8000 + 前置 OV20B40 预览/拍照已通；2x 数字变焦、闪光灯链路可用（低于 45°C）；超广角未接；录像缺 AVE 编码驱动；AF 仍固定焦点 |
+| 视频与网页 | Safari 可启动；网页视频、硬件解码未测；相机录像不可用（缺 AVE） |
+| 安装应用 | TrollStore + 5 个开源 IPA 安装成功；SideStore/AltStore/UTM-SE 可正常打开；PPSSPP 可启动但黑屏（Vulkan/MoltenVK）；Delta 缺 OpenGL ES；App Store 仍未联网 |
+| 传感器 | 广角/前置相机传感器已接；其余传感器未接 |
+| 电池与温控 | BQ27Z561 电量计、71% ＋ 充电；高负载会触发 `status 3` 温控；内置风扇驱动 + FanUI 四档（0/51/65/98%，默认 65%）；禁用三个空转 daemon 后 cluster 52.6/52.9°C、电池 47.55°C；未做长时间烤机 |
 
 公开 Release [ios26-desktop1](https://github.com/942314336/hackios-redmi-k90-ultra-warsaw/releases/tag/ios26-desktop1)（2026-12-06）只放文档、`tools/`、`SHA256SUMS` 和 `manifest.json`。**预构建的 desktop1 镜像、loader、payload、root26 和 `gen80000_zap.mbn` 不随公开 Release 分发**——它们含 Apple／厂商文件，由使用者从自己的 IPSW 和手机中生成。本机私有的预构建工作集约 48.65 MB，留作自用。
 
@@ -46,7 +48,12 @@ warsaw 侧不是改个面板：P12X 1280×2772、GT9916K 触摸、WCN7850 Wi-Fi�
 | 面板 | P12X 1280×2772，60 Hz |
 | 锁屏 → 主屏 | 04:01 → 04:08（2026-12-06） |
 | launchd | 559 个 job |
-| 散热 | 四风扇 ＋ 3 mm 铜鳍片 ＋ 双热管，29℃ / 17W |
+| Wi-Fi 扫描 | 14 个 AP / 98 信道（2.4/5 GHz） |
+| 蓝牙 | HCI 13 / LMP 13，bluetoothd 接管 |
+| 相机 | 2560×1920 RAW10；静态 2352×1764 |
+| 内置风扇 | 四档 0/51/65/98%，默认 65%；98% vs 0% 低 1.0–1.3°C |
+| IPA | 5/5 安装；3/5 正常打开 |
+| 外置散热（自研） | 四风扇 ＋ 3 mm 铜鳍片 ＋ 双热管，29℃ / 17W |
 | 主线 | 315 轮 iPadOS 17.7 ＋ 显示线几百轮 |
 | 预构建包（私有） | 48.65 MB，不公开 |
 
@@ -55,7 +62,7 @@ warsaw 侧不是改个面板：P12X 1280×2772、GT9916K 触摸、WCN7850 Wi-Fi�
 | 线 | 结果 | 现在的作用 |
 |---|---|---|
 | iPadOS 17.7.11（21H461） | 315 轮主线：APFS 第 77 轮、launchd 第 200 轮、Data 种子第 250 轮、跳过器第 276–315 轮；显示线最后三个 daemon 活着、帧源面纯黑 | 代码、镜像和报告保留作回退；显示 selector、IOReport、SharedCacheSlide 的教训留在报告里 |
-| iOS 26.6.2（23G90） | 12-05 深夜换线；12-06 04:01 锁屏、04:08 主屏；559 job、60 Hz、电池、App Store、Wi-Fi 扫描 | 当前主线 |
+| iOS 26.6.2（23G90） | 12-05 深夜换线；12-06 04:01 锁屏、04:08 主屏；12-07 蓝牙、风扇、相机、IPA、触摸修复陆续接通 | 当前主线 |
 
 换线不是把旧线删掉。21H461 的代码、镜像和报告留在仓库里，需要时可以重建；设备上现在的双系统是 Android ＋ iOS 26，回 Android 用 `set_active a`。iOS 26 线把 annibale 的用户态、warsaw 的 P12X 面板和 GT9916K 触摸接在一起；loader 是在 iola1999 的 `xnuloader` 平台表里加 `platform_warsaw`，UEFI 是在 Mu-Silicium／annibale 基础上做 warsawPkg。
 
