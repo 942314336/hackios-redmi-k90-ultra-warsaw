@@ -67,8 +67,9 @@ English (previous iPadOS 17.7 report): **[2026-11-28-ipados17-report.en.md](2026
 
 | 路径 | |
 | --- | --- |
-| `README.md`、`README.zh.md` | 本报告中文版；两份内容相同，`README.md` 是 GitHub 默认入口 |
-| `README.en.md` | 上一版英文报告（iPadOS 17.7 / 21H461）；iOS 26 内容尚未翻译 |
+| `README.md`、`README.zh.md` | 上游设备仓格式的项目说明（进展、贡献边界、致谢、免责声明）；两份内容相同，`README.md` 是 GitHub 默认入口 |
+| `docs/2026-12-06-full-report.zh.md` | 本报告：完整过程、证据和踩坑记录 |
+| `docs/2026-11-28-ipados17-report.en.md` | 上一版英文报告（iPadOS 17.7 / 21H461）的存档 |
 | `FLASHING.md`、`FLASHING.zh.md` | 21H461 线的一轮在设备上真正写了什么、发火前的预检、实测时间，以及 Data 种子的纯 Linux 做法 |
 | `scripts/` | 21H461 线的构建脚本、发火脚本、拍照脚本、APFS volume UUID 读取脚本——逐字复制，绝对路径也照抄，因此它们是存档记录，不是一套能直接跑的套件 |
 | `flash/misc-bcb-fb.img` | 每轮写进 `misc` 的那 2,048 字节 BCB |
@@ -76,9 +77,9 @@ English (previous iPadOS 17.7 report): **[2026-11-28-ipados17-report.en.md](2026
 | `figures/` | 两张宕机屏照片 ＋ 交给读图端点的那张裁剪 |
 | `manifest-sha256.txt` | 本仓库发布物的 SHA-256，加上留在构建机上没发出去的那几颗二进制（`kernel.macho`／bootimg 等）的哈希 |
 | Release `v250` | `data-seed250-gpt70.img.gz`，87,005 字节——`gunzip` 之后就是第 3 节那一轮用的 Data 种子 |
-| Release `ios26-desktop1` | `warsaw-ios26-desktop1-20261206.zip`，48.65 MB——当前工作集：desktop1 镜像 ＋ loader ＋ 构建输入 ＋ 工具 ＋ `SHA256SUMS` |
+| Release `ios26-desktop1` | `warsaw-ios26-tools-20261206.zip`，117,007 字节——只含文档、脚本、`annsh`、LICENSE 和校验清单；不含 iOS 镜像或厂商固件 |
 
-iOS 26.6.2 线的产物没有进仓库；当前工作集已打包到 Release `ios26-desktop1`：`warsaw-ios26-desktop1-20261206.zip`，51,013,285 字节（48.65 MB），sha256 `13ea847e…`。96 MiB 的 loader 镜像、payload、`root26.apfs`、`libannibaleair.dylib`、`gen80000_zap.mbn` 都在这个包里，哈希和大小在第 12 节列出。没发出来的还有 21H461 线前 250 轮的 234 颗中间 bootimg（共 29 GB；单颗 136,474,624 字节，超过 git 托管方单文件 100 MB 限制），以及 9,382,658,048 字节的 `userdata` 备份。
+iOS 26.6.2 线的产物没有进仓库。公开 Release `ios26-desktop1` 只发文档、脚本和校验清单（117,007 字节，sha256 `17e710b8…`），预构建的 desktop1 工作集不公开。本机留了一份 51,013,285 字节（48.65 MB）的私有包：96 MiB 的 loader 镜像、payload、`root26.apfs`、`libannibaleair.dylib`、`gen80000_zap.mbn` 都在里面；它含 Apple／厂商文件，因此不随 Release 分发，需要的人按第 7 节从自己的 IPSW 和手机分区构建。没发出来的还有 21H461 线前 250 轮的 234 颗中间 bootimg（共 29 GB；单颗 136,474,624 字节，超过 git 托管方单文件 100 MB 限制），以及 9,382,658,048 字节的 `userdata` 备份。
 
 ### 时间线
 
