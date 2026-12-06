@@ -1,6 +1,6 @@
 # 从 iPadOS 17.7 到 iOS 26：一台 K90 Ultra 的一个月
 
-English version: **README.md**（待同步）
+English (previous iPadOS 17.7 report): **[README.en.md](README.en.md)**（iOS 26 版待翻译）
 
 **摘要。** 2026-11-04 到 12-06，我们在 REDMI K90 Ultra（社区代号 `warsaw`，SM8750）上，把源码编译的 iPadOS 17.7 XNU 从内核初始化推进到 launchd 和显示线；12-05 深夜换线 iOS 26.6.2，12-06 04:08 进入桌面。本报告按时间顺序记录全过程：每一轮只改一个行为，判据在发火前写死，读数来自同屏照片、内核日志或回读哈希；未经验证的部分单独标注，不与已实测的结论混在一起。
 
@@ -67,7 +67,8 @@ English version: **README.md**（待同步）
 
 | 路径 | |
 | --- | --- |
-| `README.md`、`README.zh.md` | 本报告中文版；英文版 `README.md` 待同步 |
+| `README.md`、`README.zh.md` | 本报告中文版；两份内容相同，`README.md` 是 GitHub 默认入口 |
+| `README.en.md` | 上一版英文报告（iPadOS 17.7 / 21H461）；iOS 26 内容尚未翻译 |
 | `FLASHING.md`、`FLASHING.zh.md` | 21H461 线的一轮在设备上真正写了什么、发火前的预检、实测时间，以及 Data 种子的纯 Linux 做法 |
 | `scripts/` | 21H461 线的构建脚本、发火脚本、拍照脚本、APFS volume UUID 读取脚本——逐字复制，绝对路径也照抄，因此它们是存档记录，不是一套能直接跑的套件 |
 | `flash/misc-bcb-fb.img` | 每轮写进 `misc` 的那 2,048 字节 BCB |
