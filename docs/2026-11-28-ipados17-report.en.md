@@ -1,6 +1,6 @@
 # Booting source-built iPadOS 17.7 XNU on a Snapdragon 8 Elite tablet
 
-> **Archived English report (2026-12-06):** This file covers the iPadOS 17.7 (21H461) line. The current full-project report, including the iOS 26.6.2 line, is **[README.md](README.md)** (Chinese; also [README.zh.md](README.zh.md)).
+> **Archived English report (2026-12-06):** This file covers the iPadOS 17.7 (21H461) line. The current full-project report, including the iOS 26.6.2 line, is **[../README.md](../README.md)** (Chinese; also [../README.zh.md](../README.zh.md)).
 
 **Fourteen days, 315 numbered board rounds, one behavioural change per round, ~51 minutes of board time per
 change.** Progress report plus six questions for maintainers and a full attribution list (§10). Every number
