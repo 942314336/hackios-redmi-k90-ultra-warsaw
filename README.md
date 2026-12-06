@@ -2,6 +2,8 @@
 
 中文全文：**[README.zh.md](README.zh.md)**
 
+> **2026-12-06:** The current full-project report, including the iOS 26.6.2 line, is **[README.zh.md](README.zh.md)**. This English file still covers the iPadOS 17.7 (21H461) line and has not yet been synced.
+
 **Fourteen days, 315 numbered board rounds, one behavioural change per round, ~51 minutes of board time per
 change.** Progress report plus six questions for maintainers and a full attribution list (§10). Every number
 below is measured, not recalled; where a number changed between rounds, both values are given.
