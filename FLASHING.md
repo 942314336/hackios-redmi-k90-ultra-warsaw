@@ -2,7 +2,7 @@
 
 English | [中文](FLASHING.zh.md)
 
-Everything below was measured on the board with fastboot serial `b53c187d` (codename `warsaw`,
+Everything below was measured on the board with fastboot serial `$ANDROID_SERIAL` (codename `warsaw`,
 SM8750). Term definitions are in [README.md](README.md) §1; the attribution list is §10 of the same file.
 
 ## 1. What one round writes on the device
@@ -22,9 +22,9 @@ Android. Clearing `misc` removes that effect, and since slot A was announced bef
 ## 2. Preflight, before every fire
 
 ```sh
-fastboot -s b53c187d getvar is-userspace     # must answer: no
-fastboot -s b53c187d getvar product          # must answer: warsaw
-fastboot -s b53c187d getvar max-download-size # compare against 136,474,624 bytes
+fastboot -s $ANDROID_SERIAL getvar is-userspace     # must answer: no
+fastboot -s $ANDROID_SERIAL getvar product          # must answer: warsaw
+fastboot -s $ANDROID_SERIAL getvar max-download-size # compare against 136,474,624 bytes
 ```
 
 `is-userspace: no` means the vendor ABL fastboot is answering, and that is the only implementation
@@ -39,8 +39,8 @@ log file that does not exist while the build is running.
 ## 3. Fire once
 
 ```sh
-fastboot -s b53c187d flash misc misc-bcb-fb.img
-fastboot -s b53c187d boot boot-m5c-diag250.img
+fastboot -s $ANDROID_SERIAL flash misc misc-bcb-fb.img
+fastboot -s $ANDROID_SERIAL boot boot-m5c-diag250.img
 ```
 
 `scripts/chain250.sh` and `scripts/chain251.sh` are the complete per-round scripts: preflight, BCB

@@ -1,7 +1,7 @@
 #!/bin/bash
 # diag250（唯一杠杆＝Data 种子换成烤进内容的那颗：data-seed250-gpt70.img，176 目录/1 符号链接/0 常规文件，sha256 3571667e…；随杠杆捆绑的仪器＝容器 64->70 MiB 让 g= 格两个数位同时翻；内核与 boot-arg 零改动（内核构建不可复现，只能靠字面量普查＋源码 mtime 断言等价）；判据闭集见 header250.txt；wd247 格式串不动
 cd "$(dirname "$0")" || exit 1
-DEV=${DEV:-b53c187d}
+DEV=${DEV:?set DEV to the fastboot serial}
 IMG=boot-m5c-diag250.img
 OFFS="150 210 270 330 390 450 540 660 900 1500 2400 2700 2760 2820 2880 2940 3000 3060"
 

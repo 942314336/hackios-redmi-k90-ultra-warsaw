@@ -2,7 +2,7 @@
 
 [English](FLASHING.md) | 中文
 
-下面每一条数字都是在 fastboot 序列号 `b53c187d`（代号 `warsaw`，SM8750）这块板子上实测得到的。
+下面每一条数字都是在 fastboot 序列号 `$ANDROID_SERIAL`（代号 `warsaw`，SM8750）这块板子上实测得到的。
 名词定义在 [README.zh.md](README.zh.md) 第 1 节；借鉴来源清单在同一份文件的第 10 节。
 
 ## 1. 一轮在设备上真正写了什么
@@ -21,9 +21,9 @@ BCB 里带的是 `boot-fastboot`，所以一轮结束后第一次复位会落进
 ## 2. 每次发火前的预检
 
 ```sh
-fastboot -s b53c187d getvar is-userspace     # 必须是：no
-fastboot -s b53c187d getvar product          # 必须是：warsaw
-fastboot -s b53c187d getvar max-download-size # 跟 136,474,624 字节比一下
+fastboot -s $ANDROID_SERIAL getvar is-userspace     # 必须是：no
+fastboot -s $ANDROID_SERIAL getvar product          # 必须是：warsaw
+fastboot -s $ANDROID_SERIAL getvar max-download-size # 跟 136,474,624 字节比一下
 ```
 
 `is-userspace: no` 表示应答的是厂商 ABL 里的 fastboot，而本机只有它能接受 `fastboot boot`。
@@ -36,8 +36,8 @@ fastboot -s b53c187d getvar max-download-size # 跟 136,474,624 字节比一下
 ## 3. 发火一次
 
 ```sh
-fastboot -s b53c187d flash misc misc-bcb-fb.img
-fastboot -s b53c187d boot boot-m5c-diag250.img
+fastboot -s $ANDROID_SERIAL flash misc misc-bcb-fb.img
+fastboot -s $ANDROID_SERIAL boot boot-m5c-diag250.img
 ```
 
 `scripts/chain250.sh` 和 `scripts/chain251.sh` 是完整的单轮脚本：预检、写 BCB、发火一次，

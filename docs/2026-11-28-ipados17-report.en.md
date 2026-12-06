@@ -60,7 +60,7 @@ hash identifies a binary rather than a source-to-binary guarantee.
 sit on the build machine; their photos, pre-registered criteria files (`hdrNNN.txt`, append-only once fired)
 and closing records live in the same task directory, and this report carries only the conclusions (§7d). The
 line was **paused on 2026-11-17** - not abandoned: same board, same method, to be resumed. Before pausing, the
-parts that cannot be regenerated were backed up twice: `/home/dong/backup/warsaw-20261117/` on the build
+parts that cannot be regenerated were backed up twice: `<build-home>/backup/warsaw-20261117/` on the build
 machine (12 MB, a 62-line manifest, holding the diffs of 20 submodules plus a 127 MB binary diff of the kernel
 work tree), and on the Windows side a 112,635,500-byte text snapshot plus a 5,104,642-byte notes snapshot
 (both copied back into the build-machine backup directory as well). **Since the backup, the board has had zero
@@ -98,8 +98,8 @@ board**, so the addresses are ours to quote rather than copied from a datasheet.
 | Storage map | measured 2026-11-04 with `native-ufs-probe=10`: the `userdata` GPT slice on **LUN 0** spans LBA `0x35b000 … 0x7aa93fa` at `lba_bytes = 4096` ⇒ **512.4 GB**. On the Android side it is `/dev/block/by-name/userdata → sda34`, and it carries the SHNGROOT manifest plus the OS/SystemOS partitions Android itself boots from |
 | What XNU is told it owns | `dram_size = owned_memory_size = 0x10000000` = **256 MiB** of owned DRAM; the payload volume is `WARSAWRAM`, `size_mib = 128` |
 | Firmware | Mu-Silicium **`uefi-dada`** build (`firmware.config = "dada"`, `SILICIUM_UEFI.fd`). The ABL we boot through is the vendor's: `fastboot getvar is-userspace` answers `no`, so `fastboot boot` is ABL fastboot, not userspace `fastbootd` |
-| Fastboot serial | `b53c187d`, pinned with `-s` on every command — the host has an Android phone on adb at the same time, and multi-device adb without `-s` is one of the pitfalls in §6 |
-| Camera | a Huawei P50 Pro (`L2E0222401016332`) on a tripod, photographing the panic screen (§4) |
+| Fastboot serial | `$ANDROID_SERIAL`, pinned with `-s` on every command — the host has an Android phone on adb at the same time, and multi-device adb without `-s` is one of the pitfalls in §6 |
+| Camera | a Huawei P50 Pro (`$CAMERA_SERIAL`) on a tripod, photographing the panic screen (§4) |
 
 ## 2. Stages
 
@@ -593,7 +593,7 @@ README — none of them is written from memory.
 | **7-Zip** | Igor Pavlov | <https://www.7-zip.org/> | 26.00 (Ubuntu `7zip` 26.00+dfsg-1, unpacked without root) | read the IPSW DMG contents without mounting and without root — the source of the `/var` tree in the round-250 seed |
 | **iPadOS 17.7.11 (21H461) restore image**, `044-76040-038.dmg` | Apple | Apple's IPSW download index (Apple does not keep a stable versioned URL for it) | 21H461 | the OS payload, the userland binaries we inspect, and the `private/var` tree we copy |
 | **`hdiutil`, `diskutil`, `ioreg`** | Apple | shipped with macOS; manual archive <https://developer.apple.com/library/archive/documentation/Darwin/Reference/ManPages/> | macOS 27.0.1 / 26A434 on a Mac mini | the reference-system checks in §7a. Upstream's `make-data-seed.py` requires `hdiutil`; we replaced that step, not the script's contents |
-| **Huawei P50 Pro** (used as the camera) | Huawei | <https://consumer.huawei.com/en/phones/p50-pro/> | model `L2E0222401016332` | photographs the panic screen (§4) |
+| **Huawei P50 Pro** (used as the camera) | Huawei | <https://consumer.huawei.com/en/phones/p50-pro/> | model `$CAMERA_SERIAL` | photographs the panic screen (§4) |
 | **Arm Architecture Reference Manual (AArch64)**, the EC/DFSC encodings of `ESR_EL1` | Arm | <https://developer.arm.com/documentation/ddi0487/latest/> | online version (we only use the EC `0x24` and DFSC `0b000101` entries) | turns the `e=24 s=05` read off the screen into "user-space data access abort + level-1 translation fault" (§7c finding 1) |
 | **Linux kernel `arch/arm64/mm/fault.c`, `data_fault_code[]`** | Linux kernel contributors | <https://github.com/torvalds/linux/blob/master/arch/arm64/mm/fault.c> | `master` branch, read only | the second lookup for the row above (`[5]` = level-1 translation fault); used only to cross-check the table, never as a decision criterion |
 | **`launchd.plist` manual page (`ThrottleInterval`)** | Apple | <https://developer.apple.com/library/archive/documentation/Darwin/Reference/ManPages/> | BSD manual page archive | the 10-second default behind the arithmetic bound in §7c finding 3 |

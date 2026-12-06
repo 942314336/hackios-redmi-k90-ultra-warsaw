@@ -198,7 +198,7 @@ iOS 26.6.2 线的产物没有进仓库；当前工作集已打包到 Release `io
 
 这一轮之后，2026 年 11 月 17 日，主线暂停。
 
-主线暂停后，我们把不可重生的部分备份成两份实物：构建机 `/home/dong/backup/warsaw-20261117/`（12 MB，62 行清单，含 20 颗子模块的差异与 127 MB 内核工作树的二进制差异），以及 Windows 侧 112,635,500 字节的文本快照加 5,104,642 字节的记录快照。备份之后，设备侧零写入。
+主线暂停后，我们把不可重生的部分备份成两份实物：构建机 `<build-home>/backup/warsaw-20261117/`（12 MB，62 行清单，含 20 颗子模块的差异与 127 MB 内核工作树的二进制差异），以及 Windows 侧 112,635,500 字节的文本快照加 5,104,642 字节的记录快照。备份之后，设备侧零写入。
 
 那段时间我们常说一句话：这项目最贵的是「再来一次」的成本。
 
@@ -260,7 +260,7 @@ SpringBoard 这条线也走到了尽头。我们抓到了它的 trap：`pc=0x1A9
 
 接下来是一夜之间的重建：
 
-- Mac mini `192.168.8.106`（macOS 27.0.1、Xcode 27.2 / iPhoneOS SDK 27.2、clang 21）是唯一能编 arm64e 用户态的机器；Linux `.69` 只做数据、固件提取和日志分析。
+- Mac mini `<mac-mini>`（macOS 27.0.1、Xcode 27.2 / iPhoneOS SDK 27.2、clang 21）是唯一能编 arm64e 用户态的机器；Linux `<linux-host>` 只做数据、固件提取和日志分析。
 - 外接 ExFAT 盘上建了一个 199 GB 的 HFS+ 稀疏映像当构建卷；仓库 pin 在 `8ef044f2`（kernel）和 `9d1d5bcc`（userland）。
 - 从 `iPhone18,3_26.6.2_23G90_Restore.ipsw` 里取 `os.dmg.aea` 8.39 GB、`systemos.dmg.aea` 2.01 GB、`appos.dmg` 14.7 MB；解密后 `os.dmg` 9.76 GB、`systemos.dmg` 5.26 GB。
 - `fetch.sh` 产出 rootfs 14 G、cryptex 5.9 G、App cryptex 15 M、DSC 5.9 G，共 21 G。
@@ -437,7 +437,7 @@ annibale 的 GT9916K 驱动直接可用：`goodix: chip "BERLIN", firmware "9916
 - BT：固件（63 个 `hmt*`）已在 `root/fw`，待 `bt=4` 验证；
 - 相机/音频：仍是 bring-up 值；
 - 电池电流 `-1823 mA`、`status 3`：充电没有维持，必要时调 ICL；
-- Wi-Fi MAC 暂用本地管理地址 `02:11:22:33:44:55`，后续从 Android `ethtool -P wlan0` 取真实 MAC。
+- Wi-Fi MAC 暂用本地管理地址 `<local-mac>`，后续从 Android `ethtool -P wlan0` 取真实 MAC。
 
 21H461 线没有删。它保留作回退，分区写入的「零写入」约束也只对 iOS 26 这条线作废。旧线最后停在「三个 daemon 活着、帧是源面纯黑」，这里不再展开。
 

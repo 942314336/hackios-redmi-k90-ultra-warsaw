@@ -7,7 +7,7 @@
 # is in front.  adb's remote paths need MSYS_NO_PATHCONV or Git Bash rewrites
 # /sdcard/... into C:/Program Files/Git/sdcard/...
 export MSYS_NO_PATHCONV=1
-S=L2E0222401016332			# JAD-AL00 = the P50 Pro, not warsaw
+S=${CAMERA_SERIAL:?set CAMERA_SERIAL to the camera serial}			# JAD-AL00 = the P50 Pro, not warsaw
 OUT=${1:-hw-photo.jpg}
 DIR=/sdcard/DCIM/Camera
 

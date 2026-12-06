@@ -1,7 +1,7 @@
 #!/bin/bash
 # diag251（唯一杠杆＝撤掉 PerfPowerServices 的 posix_spawn deny：只删 error=ENOENT;goto bad; 两句，诊断点与 ps : n/t 计数器原样留着，n= 语义改成「认出次数」；种子＝diag250 那颗 data-seed250-gpt70.img 逐字未换（payload.json data_ramdisk_sha256=3571667e…）、boot-arg 未动、面板格式串未动＝行数与 diag247/250 逐字相同；判据闭集见 header251.txt；表头 [wd247 -> [wd251；bootimg sha ef2a16bc…
 cd "$(dirname "$0")" || exit 1
-DEV=${DEV:-b53c187d}
+DEV=${DEV:?set DEV to the fastboot serial}
 IMG=boot-m5c-diag251.img
 OFFS="150 210 270 330 390 450 540 660 900 1500 2400 2700 2760 2820 2880 2940 3000 3060"
 
